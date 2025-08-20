@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-6">
+    <input id="search" class="form-control" placeholder="Search products...">
+    <div id="loading" class="form-text mt-1 d-none">Searching...</div>
+  </div>
+</div>
+<div class="row" id="grid"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const grid = document.getElementById('grid');
+const search = document.getElementById('search');
+const loading = document.getElementById('loading');
+
+function render(products) {
+  grid.innerHTML = products.map(p => `
+    <div class="col-md-4 mb-3">
+      <div class="card shadow">
+        <div class="card-body">
+          <h5 class="card-title">${p.name}</h5>
+          <p class="card-text">$${p.price}</p>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function load(q = '') {
+  loading.classList.remove('d-none');
+  const res = await fetch('/api/products?q=' + encodeURIComponent(q));
+  render(await res.json());
+  loading.classList.add('d-none');
+}
+
+search.addEventListener('input', e => load(e.target.value));
+load();
+</script>
+{% endblock %}
